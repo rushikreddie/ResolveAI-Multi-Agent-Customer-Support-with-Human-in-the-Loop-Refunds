@@ -226,3 +226,6 @@ __marimo__/
 **/.DS_Store
 .AppleDouble
 .LSOverride
+# macOS files
+.DS_Store
+**/.DS_Store
