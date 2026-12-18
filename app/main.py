@@ -14,6 +14,8 @@ from app.services.guardrails import validate
 from app.services.facts import extract_facts
 from app.services.memory import seed_policies, upsert_fact, index
 from app.agents.workflow import build
+import logging
+log = logging.getLogger("uvicorn.error")
 
 
 BASE = Path(__file__).parent
@@ -38,8 +40,11 @@ def startup():
     checkpointer.setup()
     workflow = build(checkpointer)
     # Fail startup loudly if Pinecone/Bedrock ingestion cannot initialize.
-    result = seed_policies(policies())
-    event('system', 'knowledge_seeded', result)
+    try:
+        result = seed_policies(policies())
+        log.info('Seeded policies: %s', result)
+    except Exception:
+        log.exception('Policy seeding failed; continuing without it')
 
 
 

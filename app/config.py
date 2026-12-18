@@ -1,4 +1,8 @@
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ENV_FILE = Path(__file__).resolve().parent.parent / ".env"   # ResolveAI/.env
+
 
 class Settings(BaseSettings):
     aws_access_key_id: str = ''
@@ -16,7 +20,16 @@ class Settings(BaseSettings):
     rius_service_name: str = 'enterprise-multi-agent'
     rius_capture_content: bool = False
     enable_nemo: bool = True
-    model_config = SettingsConfigDict(env_file='.env', extra='ignore')
 
-    
-settings=Settings()
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra='ignore')
+
+    @classmethod
+    def settings_customise_sources(
+        cls, settings_cls, init_settings, env_settings,
+        dotenv_settings, file_secret_settings,
+    ):
+        # .env now takes priority over shell environment variables
+        return (init_settings, dotenv_settings, env_settings, file_secret_settings)
+
+
+settings = Settings()
